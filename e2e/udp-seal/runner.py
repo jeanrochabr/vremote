@@ -260,8 +260,10 @@ def expect_sealed(name, up, down, leaks):
     check('%s: a hello got its welcome' % name, up.get('SEALED hello', 0) >= 1 and down.get('SEALED welcome', 0) >= 1)
     check('%s: sealed data in both directions' % name,
           up.get('SEALED data->server', 0) >= 1 and down.get('SEALED data->client', 0) >= 1)
-    check('%s: no plaintext datagram in either direction' % name, total(up, 'PLAIN') + total(down, 'PLAIN') == 0,
-          'plaintext: %s' % sorted(c for c in list(up) + list(down) if c.startswith('PLAIN')))
+    # A controller asks the server which UDP port it is seen at (TestNatRequest) before a UDP
+    # punch, in plaintext as on master: it names no device.
+    plain = sorted(set(c for c in list(up) + list(down) if c.startswith('PLAIN') and 'test_nat' not in c))
+    check('%s: nothing of the registration or the pushes in plaintext' % name, not plain, 'plaintext: %s' % plain)
     check('%s: the ID is in no datagram' % name, not leaks, 'in %s' % sorted(leaks))
 
 
