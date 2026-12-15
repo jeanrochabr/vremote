@@ -20,6 +20,8 @@ def classify(p):
         shift += 7
         if b < 0x80:
             break
+    if p == b'\x3a\x02\x10\x01':
+        return 'PLAIN request_pk'  # a RegisterPeerResponse that asks for the key instead of registering
     return 'PLAIN ' + NAMES.get(v >> 3, 'field%d' % (v >> 3))
 
 

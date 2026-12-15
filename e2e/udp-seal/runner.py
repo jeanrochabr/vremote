@@ -24,7 +24,8 @@ if WIN:
 else:
     CFG = os.path.expanduser('~/Library/Preferences/com.carriez.RustDesk')
     LOGS = os.path.expanduser('~/Library/Logs/RustDesk')
-for d in (OUT, RAW):
+SHOTS = os.path.join(RAW, 'shots')
+for d in (OUT, RAW, SHOTS):
     os.makedirs(d, exist_ok=True)
 T0 = time.time()
 FAILS = []
@@ -177,6 +178,20 @@ def logged(pattern, since):
     return hits
 
 
+def shot(name):
+    """The whole screen, kept out of <out dir>: a session's tab shows the peer's ID."""
+    png = os.path.join(SHOTS, name + '.png')
+    if WIN:
+        ps = ("Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
+              "$b=[System.Windows.Forms.SystemInformation]::VirtualScreen;"
+              "$i=New-Object System.Drawing.Bitmap $b.Width,$b.Height;"
+              "$g=[System.Drawing.Graphics]::FromImage($i);$g.CopyFromScreen($b.Left,$b.Top,0,0,$i.Size);"
+              "$i.Save('%s')" % png)
+        subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True)
+    else:
+        subprocess.run(['screencapture', '-x', png], capture_output=True)
+
+
 def session_in(peer, label):
     answer = ctl('session %s %s' % (peer, MYID))
     check(label, 'Received first video frame' in answer, answer)
@@ -197,6 +212,8 @@ def session_out(peer, label):
             break
     how = sorted(set(re.sub(r'.*?\S+ used to establish', 'used to establish', l) for l in logged('used to establish', since)))
     check(label, ok, '; '.join(how) or 'no connection line logged')
+    time.sleep(3)
+    shot('to-' + peer)
     kill(p)
 
 

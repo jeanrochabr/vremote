@@ -75,6 +75,13 @@ jobs:
           netsh advfirewall set allprofiles state off | Out-Null
           python e2e\udp-seal\runner.py "$env:RUNNER_TEMP\s\secret.txt" "$env:RUNNER_TEMP\build\rustdesk.exe" "$env:RUNNER_TEMP\out"
 
+      - name: Seal the screenshots
+        if: always()
+        shell: bash
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")"
+          bash e2e/udp-seal/secret.sh seal "$T/out-raw/shots" "$T/out/sealed"
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -134,6 +141,10 @@ jobs:
           B="$RUNNER_TEMP/app/RustDesk.app/Contents/MacOS/RustDesk"
           echo "build: $(shasum -a 256 "$RUNNER_TEMP/app/RustDesk.app/Contents/Frameworks/liblibrustdesk.dylib" 2>/dev/null | cut -d' ' -f1)"
           python3 e2e/udp-seal/runner.py "$RUNNER_TEMP/s/secret.txt" "$B" "$RUNNER_TEMP/out"
+
+      - name: Seal the screenshots
+        if: always()
+        run: bash e2e/udp-seal/secret.sh seal "$RUNNER_TEMP/out-raw/shots" "$RUNNER_TEMP/out/sealed"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
