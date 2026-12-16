@@ -2652,7 +2652,7 @@ class _AboutState extends State<_About> {
                   child: FutureBuilder<String>(
                       future: rootBundle.loadString('assets/vremote-versao.txt'),
                       builder: (_, v) => Text(
-                          'VRemote ${(v.data ?? '').trim()}  ·  base RustDesk $version')))
+                          'VRemote ${(v.data ?? '').trim()}  ·  base RustDesk $version'))
                       .marginSymmetric(vertical: 4.0)),
               SelectionArea(
                   child: Text('${translate('Build Date')}: $buildDate')
