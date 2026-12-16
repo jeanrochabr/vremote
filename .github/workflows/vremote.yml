@@ -108,6 +108,10 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      - name: "VRemote: número da versão"
+        shell: bash
+        run: echo "VREMOTE_VERSAO=$(tr -d '[:space:]' < flutter/assets/vremote-versao.txt)" >> "$GITHUB_ENV"
+
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -295,14 +299,14 @@ jobs:
           python3 ./generate.py -f ../../VRemote/ -o . -e ../../VRemote/VRemote.exe
           popd
           mkdir -p ./saida
-          mv ./target/release/rustdesk-portable-packer.exe ./saida/VRemote-${{ env.VERSION }}-windows-x64.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./saida/VRemote-${{ env.VREMOTE_VERSAO }}-windows-x64.exe
           ls -l ./saida
 
       - name: "VRemote: enviar o executável"
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: VRemote-windows-x64
-          path: ./saida/VRemote-${{ env.VERSION }}-windows-x64.exe
+          path: ./saida/VRemote-${{ env.VREMOTE_VERSAO }}-windows-x64.exe
           if-no-files-found: error
 
   macos:
@@ -329,6 +333,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: "VRemote: número da versão"
+        shell: bash
+        run: echo "VREMOTE_VERSAO=$(tr -d '[:space:]' < flutter/assets/vremote-versao.txt)" >> "$GITHUB_ENV"
 
       - name: Install build runtime
         run: |
@@ -479,12 +487,12 @@ jobs:
           CREATE_DMG="$(command -v create-dmg)"
           CREATE_DMG="$(readlink -f "$CREATE_DMG")"
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
-          create-dmg --volname "VRemote" --icon "VRemote.app" 200 190 --hide-extension "VRemote.app" --window-size 800 400 --app-drop-link 600 185 VRemote-${{ env.VERSION }}-mac-${{ matrix.job.arch }}.dmg "$APP"
+          create-dmg --volname "VRemote" --icon "VRemote.app" 200 190 --hide-extension "VRemote.app" --window-size 800 400 --app-drop-link 600 185 VRemote-${{ env.VREMOTE_VERSAO }}-mac-${{ matrix.job.arch }}.dmg "$APP"
           ls -l *.dmg
 
       - name: "VRemote: enviar o dmg"
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: VRemote-mac-${{ matrix.job.arch }}
-          path: VRemote-${{ env.VERSION }}-mac-${{ matrix.job.arch }}.dmg
+          path: VRemote-${{ env.VREMOTE_VERSAO }}-mac-${{ matrix.job.arch }}.dmg
           if-no-files-found: error

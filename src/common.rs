@@ -2540,6 +2540,11 @@ fn load_vremote_config() {
     }
 }
 
+/// Versão do VRemote (a da Destá), lida de flutter/assets/vremote-versao.txt na compilação.
+pub fn vremote_version() -> &'static str {
+    include_str!("../flutter/assets/vremote-versao.txt").trim()
+}
+
 pub fn load_custom_client() {
     load_vremote_config();
     #[cfg(debug_assertions)]

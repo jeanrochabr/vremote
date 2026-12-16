@@ -199,6 +199,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               SvgPicture.asset('assets/desta-logo.svg',
                   width: 104,
                   colorFilter: ColorFilter.mode(cor, BlendMode.srcIn)),
+              const SizedBox(height: 6),
+              FutureBuilder<String>(
+                future: rootBundle.loadString('assets/vremote-versao.txt'),
+                builder: (_, v) => Text('VRemote ${(v.data ?? '').trim()}',
+                    style: TextStyle(fontSize: 9, color: cor.withOpacity(0.6))),
+              ),
             ],
           ),
         ),
