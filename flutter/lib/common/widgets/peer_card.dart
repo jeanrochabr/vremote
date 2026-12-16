@@ -26,6 +26,30 @@ final peerCardUiType = PeerUiType.grid.obs;
 
 bool? hideUsernameOnCard;
 
+// VRemote: o nome e o grupo vêm do catálogo da Destá (o painel), que o programa carrega
+// depois do login. Assim a lista de recentes mostra nome, ID e grupo, não só usuário@máquina.
+String vrNome(Peer peer) {
+  if (peer.alias.isNotEmpty) return peer.alias;
+  return gFFI.abModel.find(peer.id)?.alias ?? '';
+}
+
+String vrGrupo(Peer peer) {
+  final t = peer.tags.isNotEmpty
+      ? peer.tags
+      : (gFFI.abModel.find(peer.id)?.tags ?? const []);
+  return t.isEmpty ? '' : t.first.toString();
+}
+
+String vrTitulo(Peer peer) {
+  final nome = vrNome(peer);
+  return nome.isEmpty ? formatID(peer.id) : nome;
+}
+
+String vrSegundaLinha(Peer peer, String maquina) {
+  final base = vrNome(peer).isEmpty ? maquina : formatID(peer.id);
+  return [base, vrGrupo(peer)].where((e) => e.isNotEmpty).join('  ·  ');
+}
+
 class _PeerCard extends StatefulWidget {
   final Peer peer;
   final PeerTabIndex tab;
@@ -189,7 +213,7 @@ class _PeerCardState extends State<_PeerCard>
                         getOnline(isPortrait ? 4 : 8, peer.online),
                         Expanded(
                             child: Text(
-                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
+                          vrTitulo(peer),
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleSmall,
                         )),
@@ -203,7 +227,7 @@ class _PeerCardState extends State<_PeerCard>
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  name,
+                                  vrSegundaLinha(peer, name),
                                   style: isPortrait ? null : greyStyle,
                                   textAlign: TextAlign.start,
                                   overflow: TextOverflow.ellipsis,
@@ -371,7 +395,7 @@ class _PeerCardState extends State<_PeerCard>
                         getOnline(8, peer.online),
                         Expanded(
                             child: Text(
-                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
+                          vrTitulo(peer),
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleSmall,
                         )),
