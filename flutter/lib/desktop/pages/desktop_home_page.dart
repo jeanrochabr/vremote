@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
@@ -142,7 +143,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     children: children,
                   ),
                 ),
-                Expanded(child: Container())
+                Expanded(child: Container()),
+                // VRemote: assinatura da Destá no pé da coluna esquerda.
+                buildDestaAssinatura(context),
               ],
             ),
             if (isOutgoingOnly)
@@ -176,6 +179,31 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
       ),
     );
+  }
+
+  Widget buildDestaAssinatura(BuildContext context) {
+    final cor = Theme.of(context).textTheme.titleLarge?.color ?? Colors.grey;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => launchUrl(Uri.parse('https://destadigital.com')),
+        child: Opacity(
+          opacity: 0.75,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('UM SISTEMA DA',
+                  style: TextStyle(
+                      fontSize: 8, letterSpacing: 1.4, color: cor.withOpacity(0.7))),
+              const SizedBox(height: 5),
+              SvgPicture.asset('assets/desta-logo.svg',
+                  width: 104,
+                  colorFilter: ColorFilter.mode(cor, BlendMode.srcIn)),
+            ],
+          ),
+        ),
+      ),
+    ).marginOnly(bottom: 16, top: 10);
   }
 
   buildRightPane(BuildContext context) {
