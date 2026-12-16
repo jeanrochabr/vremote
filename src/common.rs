@@ -2517,12 +2517,13 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 
 /// VRemote (Destá): nome, servidor e chave embutidos no próprio programa.
 /// Fica em "override-settings" para que o usuário não troque o servidor pela tela.
-/// Para mudar o servidor, mude aqui e gere uma versão nova.
+/// Para mudar o servidor, mude aqui e gere uma versão nova. Pelo nome, e não pelo IP,
+/// para a VPS poder mudar de IP sem quebrar os computadores instalados.
 const VREMOTE_CONFIG: &str = r#"{
     "app-name": "VRemote",
     "override-settings": {
-        "custom-rendezvous-server": "179.199.134.119",
-        "relay-server": "179.199.134.119",
+        "custom-rendezvous-server": "vremote.destadigital.com",
+        "relay-server": "vremote.destadigital.com",
         "key": "sKHkaMdcccjoSjyZsl1B97gRXzxGZvtN6qWiAqG8xsg="
     }
 }"#;
