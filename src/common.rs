@@ -2524,7 +2524,9 @@ const VREMOTE_CONFIG: &str = r#"{
     "override-settings": {
         "custom-rendezvous-server": "vremote.destadigital.com",
         "relay-server": "vremote.destadigital.com",
-        "key": "sKHkaMdcccjoSjyZsl1B97gRXzxGZvtN6qWiAqG8xsg="
+        "key": "sKHkaMdcccjoSjyZsl1B97gRXzxGZvtN6qWiAqG8xsg=",
+        "hide-powered-by-me": "Y",
+        "hide-help-cards": "Y"
     }
 }"#;
 
