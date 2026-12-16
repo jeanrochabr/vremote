@@ -6,6 +6,12 @@ name: "VRemote: instaladores"
 
 on:
   workflow_dispatch:
+    inputs:
+      sistemas:
+        description: "O que gerar"
+        type: choice
+        default: todos
+        options: [todos, windows, mac, mac-apple-silicon, mac-intel]
 
 permissions:
   contents: read
@@ -73,6 +79,7 @@ jobs:
   windows:
     name: VRemote Windows x64
     needs: [generate-bridge]
+    if: ${{ inputs.sistemas == 'todos' || inputs.sistemas == 'windows' }}
     runs-on: ${{ matrix.job.os }}
     strategy:
       fail-fast: false
@@ -301,27 +308,13 @@ jobs:
   macos:
     name: VRemote Mac ${{ matrix.job.arch }}
     needs: [generate-bridge]
+    if: ${{ inputs.sistemas != 'windows' }}
     runs-on: ${{ matrix.job.os }}
     strategy:
       fail-fast: false
       matrix:
-        job:
-          - {
-              target: x86_64-apple-darwin,
-              os: macos-26-intel,
-              extra-build-args: "",
-              extra-cargo-features: "",
-              arch: x86_64,
-              vcpkg-triplet: x64-osx,
-            }
-          - {
-              target: aarch64-apple-darwin,
-              os: macos-26,
-              extra-build-args: "--screencapturekit",
-              extra-cargo-features: ",screencapturekit",
-              arch: aarch64,
-              vcpkg-triplet: arm64-osx,
-            }
+        # Escolhido em "O que gerar": só um dos Macs ou os dois.
+        job: ${{ fromJSON(inputs.sistemas == 'mac-apple-silicon' && '[{"target":"aarch64-apple-darwin","os":"macos-26","extra-build-args":"--screencapturekit","extra-cargo-features":",screencapturekit","arch":"aarch64","vcpkg-triplet":"arm64-osx"}]' || inputs.sistemas == 'mac-intel' && '[{"target":"x86_64-apple-darwin","os":"macos-26-intel","extra-build-args":"","extra-cargo-features":"","arch":"x86_64","vcpkg-triplet":"x64-osx"}]' || '[{"target":"x86_64-apple-darwin","os":"macos-26-intel","extra-build-args":"","extra-cargo-features":"","arch":"x86_64","vcpkg-triplet":"x64-osx"},{"target":"aarch64-apple-darwin","os":"macos-26","extra-build-args":"--screencapturekit","extra-cargo-features":",screencapturekit","arch":"aarch64","vcpkg-triplet":"arm64-osx"}]') }}
     steps:
       - name: Export GitHub Actions cache environment variables
         if: true
